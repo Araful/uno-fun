@@ -15,7 +15,7 @@ body{background:#17163a radial-gradient(ellipse at 50% 40%,var(--glow,#2b2a63) 0
 .opp b{display:block;font-size:15px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fan{display:flex;justify-content:center;padding-left:14px;min-height:34px;flex-wrap:nowrap;overflow:hidden}
 .mini{flex:none;width:24px;height:34px;margin-left:-14px;border-radius:5px;border:2px solid #fff;background:#101020;box-shadow:0 2px 4px #0006;position:relative}
-.mini::after{content:"";position:absolute;inset:7px 4px;border-radius:50%;background:var(--R);transform:rotate(25deg) scaleX(.6)}
+.mini::after{content:"";position:absolute;inset:7px 4px;border-radius:50%;background:var(--back,var(--R));transform:rotate(25deg) scaleX(.6)}
 #mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}
 #piles{display:flex;align-items:center;gap:22px}
 #msg{min-height:20px;font-size:15px;opacity:.85;text-align:center;padding:0 12px}
@@ -26,7 +26,7 @@ body{background:#17163a radial-gradient(ellipse at 50% 40%,var(--glow,#2b2a63) 0
 .card.W{background:conic-gradient(var(--R) 0 25%,var(--B) 0 50%,var(--G) 0 75%,var(--Y) 0)}
 .card span{background:#fff;color:var(--c,#222);border-radius:50%;min-width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-size:.8em;box-shadow:inset 0 0 0 2px #0002}
 .card.back{background:#101020;color:var(--R);font-size:19px;letter-spacing:1px}
-.card.back span{background:none;color:var(--R);box-shadow:none}
+.card.back span{background:none;color:var(--back,var(--R));box-shadow:none}
 #draw.can{cursor:pointer;box-shadow:0 0 0 4px #fff9,0 4px 10px #0006}
 #hand{display:flex;gap:6px;overflow-x:auto;padding:22px 14px 16px;justify-content:safe center}
 #hand .card{cursor:default;opacity:.5}
@@ -48,6 +48,20 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid #
 .row input{width:140px;text-transform:uppercase}
 #intro p{margin:0;opacity:.85;max-width:340px;font-size:14px}
 #err{color:#ffb4b4;min-height:18px}
+#prof{width:min(300px,90vw);display:flex;flex-direction:column;gap:8px;align-items:center;background:#ffffff14;border-radius:16px;padding:12px}
+#lvl{font-weight:800}
+#bar2{width:100%;height:10px;border-radius:99px;background:#ffffff26;overflow:hidden}
+#xpf{display:block;height:100%;background:var(--Y);width:0;transition:width .4s}
+#xptxt{font-size:13px;opacity:.85}
+#themes{display:flex;gap:8px}
+#themes .sw{width:36px;height:36px;padding:0;border-radius:8px;border:3px solid #fff;background:var(--c);font-size:11px}
+#themes .sw.on{outline:3px solid #fff;outline-offset:2px}
+#themes .sw.lock{background:#ffffff22;color:#fff;border-color:#fff4;cursor:default}
+#badges{display:flex;gap:6px;font-size:22px}
+.bd{filter:grayscale(1);opacity:.35}.bd.got{filter:none;opacity:1}
+#toast{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:12;background:#fff;color:#17163a;font-weight:800;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:94vw}
+#toast.show{opacity:1}
+.fx{position:fixed;left:50%;bottom:170px;translate:-50% 0;font-weight:900;font-size:20px;color:var(--Y);text-shadow:0 2px 0 #0008;pointer-events:none;z-index:9}
 #rc{font-size:54px;font-weight:900;letter-spacing:8px}
 #plist{list-style:none;margin:0;padding:0;font-size:18px;line-height:1.7}
 @media(max-width:480px){.card{width:56px;height:84px;font-size:23px}.card span{min-width:34px;height:34px}#piles{gap:14px}.opp{min-width:84px;padding:8px}}
@@ -60,6 +74,8 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid #
 .fresh{animation:drop .32s ease-out}
 #uno.show{animation:flash 1.3s ease-out}
 .cf{animation:fall 3s linear forwards}
+.fx{animation:rise 1s ease-out forwards}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
 @keyframes drop{from{transform:translateY(-70px) rotate(-20deg) scale(1.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes flash{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}75%{opacity:1}100%{transform:scale(1);opacity:0}}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -68,6 +84,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid #
 <body>
 <div id="intro"><h1>UNO</h1>
  <div id="menu">
+  <div id="prof"><div id="lvl"></div><div id="bar2"><i id="xpf"></i></div><div id="xptxt"></div><div id="themes"></div><div id="badges"></div></div>
   <input id="name" maxlength="14" placeholder="Your name" autocomplete="off" aria-label="Your name">
   <button id="play">Play vs 3 bots</button>
   <div id="online" hidden>
@@ -85,6 +102,7 @@ button:focus-visible,.card:focus-visible,input:focus-visible{outline:3px solid #
 <button id="exit" hidden>Exit</button>
 <button id="mute" aria-label="Toggle sound">🔊</button>
 <div id="uno" aria-hidden="true">UNO!</div>
+<div id="toast" role="status"></div>
 <div id="opp"></div>
 <div id="mid">
   <div id="piles"><div class="card back" id="draw" tabindex="0" role="button" aria-label="Draw a card"><span>UNO</span></div><div id="top"></div></div>
@@ -110,6 +128,38 @@ const ok=c=>c.c==='W'||c.c===G.color||c.v===topCard().v;
 const nm=c=>(c.c==='W'?'':CN[c.c]+' ')+(VN[c.v]||c.v);
 const nmOf=p=>G.seats[p].name;
 const err=t=>$('err').textContent=t||'';
+const THEMES=[{n:'Classic',c:'#e5383b',l:1},{n:'Gold',c:'#f7b500',l:3},{n:'Mint',c:'#3ddc97',l:5},{n:'Violet',c:'#a66bff',l:8}];
+const BADGES=[{id:'w1',n:'First Win',e:'🥇',t:p=>p.wins>=1},{id:'w5',n:'Veteran: 5 wins',e:'🎖️',t:p=>p.wins>=5},{id:'wild',n:'Wild Child: 15 wilds',e:'🌈',t:p=>p.wilds>=15},{id:'str',n:'On Fire: 3 wins in a row',e:'🔥',t:p=>p.best>=3},{id:'cb',n:'Comeback Kid',e:'💪',t:(p,c)=>c.won&&c.max>=12},{id:'g10',n:'Regular: 10 games',e:'🎲',t:p=>p.games>=10}];
+let P={xp:0,wins:0,games:0,wilds:0,streak:0,best:0,badges:[],theme:0},lastId,PG=0,lastFin;
+try{Object.assign(P,JSON.parse(localStorage.getItem('unoP')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('unoP',JSON.stringify(P))}catch(e){}};
+function lvl(x){let n=1,r=x,need=100;while(r>=need){r-=need;n++;need=100+50*(n-1)}return{n,rem:r,need}}
+const title=n=>n>=12?'UNO Legend':n>=8?'Wild Master':n>=5?'Card Shark':n>=3?'Dealer':'Rookie';
+const tq=[];let tb=false;
+function toast(t){tq.push(t);if(!tb)nextT()}
+function nextT(){const t=tq.shift();if(!t){tb=false;return}tb=true;const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>{e.classList.remove('show');setTimeout(nextT,250)},1900)}
+function fx(t){const e=document.createElement('div');e.className='fx';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}
+function addXP(n){const a=lvl(P.xp).n;P.xp+=n;const b=lvl(P.xp).n;save();renderProf();if(b>a){toast('⬆ Level '+b+' · '+title(b));THEMES.forEach(t=>{if(t.l>a&&t.l<=b)toast('🎨 Unlocked '+t.n+' card backs')})}}
+function reward(cd,left){const w=cd.c==='W',sp='SRD'.includes(cd.v)&&!w;let g=w?8:sp?5:2;if(left===1)g+=10;if(w)P.wilds++;fx('+'+g+' XP');addXP(g)}
+function finish(){
+  if(lastFin===G.id)return;lastFin=G.id;
+  const won=G.win===ME;P.games++;
+  if(won){P.wins++;P.streak++;P.best=Math.max(P.best,P.streak)}else P.streak=0;
+  addXP(won?50:10);toast(won?'🏆 Victory! +50 XP':'Game over · +10 XP');
+  BADGES.forEach(b=>{if(!P.badges.includes(b.id)&&b.t(P,{won,max:PG})){P.badges.push(b.id);toast('🏅 Badge: '+b.n)}});
+  save();renderProf();
+}
+function renderProf(){
+  const L=lvl(P.xp);
+  $('lvl').textContent='Level '+L.n+' · '+title(L.n);
+  $('xpf').style.width=(L.rem/L.need*100)+'%';
+  $('xptxt').textContent=L.rem+' / '+L.need+' XP · '+P.wins+' wins'+(P.streak>1?' · 🔥 '+P.streak+' streak':'');
+  $('themes').innerHTML=THEMES.map((t,i)=>L.n>=t.l?`<button class="sw${P.theme===i?' on':''}" data-i="${i}" style="--c:${t.c}" aria-label="${t.n} card back"></button>`:`<button class="sw lock" disabled aria-label="Unlocks at level ${t.l}">🔒${t.l}</button>`).join('');
+  $('badges').innerHTML=BADGES.map(b=>`<span class="bd${P.badges.includes(b.id)?' got':''}" title="${b.n}" aria-label="${b.n}">${b.e}</span>`).join('');
+  document.documentElement.style.setProperty('--back',(THEMES[P.theme]||THEMES[0]).c);
+}
+$('themes').onclick=e=>{const b=e.target.closest('.sw');if(!b||b.disabled)return;P.theme=+b.dataset.i;save();renderProf()};
+renderProf();
 const GLOW={R:'#7a2230',Y:'#7a5a10',G:'#1d6a42',B:'#244a96'};
 const QUIP={S:'Sit this one out!',R:'Turn around!',D:'Take two!',F:'Take four!',W:'Color change!'};
 let mute=false,AC,lastTk,lastEk;
@@ -135,6 +185,7 @@ function play(p,i,col){
   if(cd.v==='S')skip=true;
   if(cd.v==='D'||cd.v==='F'){const t=nxt(p),n=cd.v==='D'?2:4;for(let k=0;k<n;k++)G.hands[t].push(take());skip=true;m+='. '+nmOf(t)+' draws '+n}
   if(G.seats[p].k==='b'&&QUIP[cd.v])m+=' — “'+QUIP[cd.v]+'”';
+  if(p===ME)reward(cd,h.length);
   if(h.length===1)m+='. UNO!';
   if(!h.length){G.over=true;G.win=p;m=nmOf(p)+' wins!'}
   G.msg=m;G.turn=nxt(p,skip?2:1);G.drew=false;commit();
@@ -160,8 +211,9 @@ function render(){
   $('top').innerHTML=`<div class="card ${t.c==='W'?G.color:t.c}${tk!==lastTk?' fresh':''}"><span>${SYM[t.v]||t.v}</span></div>`;
   if(tk!==lastTk){if(lastTk)snd(t.c==='W'?660:480,.09,'triangle');lastTk=tk}
   document.body.style.setProperty('--glow',GLOW[G.color]);
+  if(G.id!==lastId){lastId=G.id;PG=0}PG=Math.max(PG,G.hands[ME].length);
   const ek=G.id+':'+G.v;
-  if(ek!==lastEk){lastEk=ek;if(/UNO!/.test(G.msg||''))banner();if(G.over){snd(784,.15);setTimeout(()=>snd(988,.22),160);if(G.win===ME)confetti()}}
+  if(ek!==lastEk){lastEk=ek;if(/UNO!/.test(G.msg||''))banner();if(G.over){finish();snd(784,.15);setTimeout(()=>snd(988,.22),160);if(G.win===ME)confetti()}}
   $('status').innerHTML=(G.over?'Game over':mine?'Your turn':esc(nmOf(G.turn))+' is playing…')+`<i id="col" style="--c:var(--${G.color})" title="Current color: ${CN[G.color]}"></i>`;
   $('msg').textContent=G.msg||'';
   $('draw').classList.toggle('can',mine&&!G.drew);
